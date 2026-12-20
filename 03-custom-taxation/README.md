@@ -1,82 +1,38 @@
-# Dolibarr CustomTax module
+# Custom Tax Label (`customtax`)
 
-The CustomTax module provides flexibility in managing tax labels on financial
-documents. It allows users to dynamically customize the tax acronym, such as
-TVA, VAT, GST, or Sales Tax, directly on a per-invoice basis. This tool is
-essential for companies operating internationally that must bypass Dolibarr's
-hardcoded tax labels.
+Dolibarr module that overrides static global tax labels by letting you set a per-invoice tax acronym (such as `TVA`, `VAT`, `GST`, or `Sales Tax`) rendered through a custom ODT invoice template. Packaged in [`customtax.zip`](customtax.zip).
 
-## Project overview
+## Installation
 
-Natively, Dolibarr restricts invoices to a single, static tax label defined in
-the global dictionary. This module resolves this limitation by injecting a
-custom attribute into the invoice creation process. Combined with a customized
-OpenDocument Text (ODT) template, it maps user input to dynamically render the
-correct localized tax acronym on the final generated document.
-
-## Installation guide
-
-Follow these steps to install the module on a web server.
-
-### 1. Deploy the module
-
-Copy the `customtax` directory into your Dolibarr custom modules folder:
+1. Extract [`customtax.zip`](customtax.zip) and copy the `customtax` directory into Dolibarr's `custom/` folder:
 
 ```bash
+unzip customtax.zip
 sudo cp -r customtax /var/www/html/dolibarr/htdocs/custom/
 sudo chown -R apache:apache /var/www/html/dolibarr/htdocs/custom/customtax
 ```
 
-### 2. Activate the module
+2. In Dolibarr, open **Home > Setup > Modules/Applications** and enable **CustomTax**.
 
-1. Log into the Dolibarr instance with an administrator account.
-2. Navigate to **Home > Setup > Modules/Applications**.
-3. Locate the **CustomTax** module in the list and click **Enable**.
+## Required Configuration
 
-## Mandatory configuration
+### 1. Create the Invoice Extrafield
 
-For the module to function, you must manually create the database attribute
-that stores the custom tax string. This is a one-time setup.
+Open **Home > Setup > Modules/Applications > Invoices and Credit Notes** (setup icon), select **Complementary attributes (invoices)**, and add a new attribute with these exact values:
 
-1. Navigate to **Home > Setup > Modules/Applications**.
-2. Locate the **Invoices and Credit Notes** module and click its setup icon.
-3. Select the **Complementary attributes (invoices)** tab.
-4. Click **New attribute** and complete the form using the exact values
-   below:
+| Field | Value |
+| --- | --- |
+| Label / Translation key | `Tax Name` |
+| Attribute code | `custom_tax_name` |
+| Type | `String (1 line)` |
+| Default value | `TVA` |
+| Visibility | `1` |
 
-| Field | Required value |
-| :--- | :--- |
-| **Label / Translation key** | `Tax Name` |
-| **Attribute code** | `custom_tax_name` |
-| **Type** | `String (1 line)` |
-| **Default value** | `TVA` |
-| **Visibility** | `1` |
+### 2. Upload the ODT Document Template
 
-5. Click **Save**.
+In the same **Invoices and Credit Notes** setup screen, open the **Document models** tab, upload the `.odt` template provided with the module, and click **Add model**.
 
-## Document template setup
+## Usage
 
-After creating the attribute, upload the custom `.odt` document template that
-contains the logic to display the new tax name.
-
-1. Remain in the **Invoices and Credit Notes** setup area (**Home > Setup >
-   Modules/Applications > Invoices**).
-2. Select the **Document models** tab.
-3. Scroll to the upload form for invoice models.
-4. Click **Choose File** and select the `.odt` file provided with this module.
-5. Click **Add model** to upload it to the server. The template is now
-   available in the document generation dropdown menu.
-
-## Usage workflow
-
-1. Create a new invoice or modify an existing one.
-2. Locate the field labeled **Tax Name**.
-3. Enter the required tax acronym for the specific client, such as GST.
-4. Scroll to the document generation section.
-5. In the **Model to use** dropdown, select the newly uploaded ODT template.
-6. Click **Generate**. The final document dynamically renders the custom tax
-   acronym provided.
-
-## Credits
-
-Developed by Youssef Fellah during a professional internship at HTBS Africa.
+1. Create or edit an invoice and enter the desired tax acronym in the **Tax Name** field.
+2. Under document generation, select the uploaded ODT model in **Model to use** and click **Generate**.
